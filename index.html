@@ -1,0 +1,421 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { 
+  Calculator, LineChart, Wallet, Landmark, ArrowRight, 
+  CheckCircle2, AlertCircle, TrendingUp, PiggyBank, 
+  Briefcase, FileSpreadsheet, ShieldCheck, ChevronRight, Coins
+} from 'lucide-react';
+
+export default function App() {
+  const [quizStarted, setQuizStarted] = useState(false);
+  const [currentStep, setCurrentStep] = useState(0);
+  const [showResult, setShowResult] = useState(false);
+  
+  const [answers, setAnswers] = useState({
+    niche: '',
+    revenue: 0, // Numeric value for calculator
+    revenueLabel: '',
+    pain: '',
+    current: ''
+  });
+
+  const quizRef = useRef(null);
+  const resultRef = useRef(null);
+
+  const scrollToRef = (ref) => {
+    window.scrollTo({ top: ref.current.offsetTop - 50, behavior: 'smooth' });
+  };
+
+  const handleStartQuiz = () => {
+    setQuizStarted(true);
+    setTimeout(() => scrollToRef(quizRef), 100);
+  };
+
+  const handleAnswer = (field, value, label) => {
+    setAnswers(prev => ({ ...prev, [field]: value, [`${field}Label`]: label || value }));
+    
+    if (currentStep < 3) {
+      setCurrentStep(prev => prev + 1);
+    } else {
+      setShowResult(true);
+      setTimeout(() => scrollToRef(resultRef), 100);
+    }
+  };
+
+  // Calculator Logic
+  const calculateLoss = () => {
+    // Assuming a 8% average loss due to inefficiency/cash gaps
+    const lossPercentage = 0.08; 
+    const monthlyLoss = answers.revenue * lossPercentage;
+    const yearlyLoss = monthlyLoss * 12;
+    return new Intl.NumberFormat('ru-RU').format(yearlyLoss);
+  };
+
+  // Dynamic Content based on Pain
+  const getPersonalizedContent = () => {
+    switch(answers.pain) {
+      case 'кассовые разрывы':
+        return {
+          title: "Остановим утечку наличных уже в этом месяце",
+          text: "Вы играете в финансовую рулетку каждый раз, когда приходит время платить зарплаты. Мы внедрим Платежный календарь, который покажет кассовые разрывы за 2-3 недели до их наступления. Вы перестанете искать деньги в панике.",
+          scrooge: "Кря! Кассовый разрыв — это когда ты платишь за чужие ошибки своими деньгами. Я покажу тебе, как выстроить плотину и удержать золотые реки в твоем хранилище!"
+        };
+      case 'невидимая прибыль':
+        return {
+          title: "Найдем вашу прибыль и вытащим её в кэш",
+          text: "Выручка — это тщеславие, прибыль — это реальность. Ваши деньги прямо сейчас заморожены в складе, дебиторке или съедаются скрытыми расходами. Мы соберем отчет P&L (Прибыли и убытки), чтобы вы увидели каждую заработанную копейку.",
+          scrooge: "Продавать много — не значит быть богатым! Твои монеты застряли где-то по пути в сейф. Давай соберем отчет P&L и найдем каждую пропавшую монету. Я не позволю им пылиться!"
+        };
+      case 'смешивание карманов':
+        return {
+          title: "Разделим ваши деньги и деньги бизнеса",
+          text: "Пока вы финансируете бизнес из своего кармана и наоборот, вы не можете оценить его реальную рентабельность. Мы внедрим систему фондов и настроим правильную выплату дивидендов. Бизнес начнет работать на вас, а не вы на него.",
+          scrooge: "Никогда не путай свой кошелек с кассой компании! Это первое правило Даксбурга. Я научу тебя платить себе зарплату и забирать дивиденды так, чтобы бизнес не рухнул."
+        };
+      case 'страх роста':
+        return {
+          title: "Создадим фундамент для безопасного масштабирования",
+          text: "Расти вслепую — значит масштабировать хаос и убытки. Перед тем как вливать деньги в рекламу или открывать новый филиал, мы построим Финансовую модель. Вы заранее увидите, какой шаг принесет прибыль, а какой — убьет компанию.",
+          scrooge: "Хочешь построить денежную империю? Без карты сокровищ (финансовой модели) ты просто утопишь свой корабль! Я нарисую тебе безопасный маршрут к настоящему богатству."
+        };
+      default:
+        return {
+          title: "Настроим прозрачный управленческий учет с нуля",
+          text: "Мы оцифруем ваш бизнес, чтобы каждое решение опиралось на твердые цифры, а не на интуицию. ДДС, P&L и Баланс станут вашими главными инструментами управления.",
+          scrooge: "Порядок в цифрах — порядок в голове! Давай построим твое золотое хранилище кирпичик за кирпичиком."
+        };
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 font-sans text-slate-800 selection:bg-yellow-400 selection:text-slate-900">
+      
+      {/* HEADER */}
+      <header className="bg-slate-900 text-white py-4 px-6 sticky top-0 z-50 shadow-md">
+        <div className="max-w-6xl mx-auto flex justify-between items-center">
+          <div className="flex items-center gap-2 font-bold text-xl tracking-tight">
+            <Landmark className="text-yellow-400" />
+            <span>Золотое Хранилище</span>
+          </div>
+          <div className="text-sm hidden sm:block text-slate-300">
+            Управленческий учет для малого и среднего бизнеса
+          </div>
+        </div>
+      </header>
+
+      {/* HERO SECTION */}
+      <section className="bg-slate-900 text-white pt-16 pb-24 px-6 relative overflow-hidden">
+        <div className="absolute inset-0 opacity-10 pointer-events-none" 
+             style={{ backgroundImage: 'radial-gradient(circle at 50% 50%, #facc15 0%, transparent 50%)', backgroundSize: '100% 100%' }}>
+        </div>
+        
+        <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12 items-center relative z-10">
+          <div className="space-y-8">
+            <div className="inline-block bg-yellow-500/20 text-yellow-400 border border-yellow-500/30 px-4 py-1.5 rounded-full text-sm font-medium mb-2">
+              Для тех, кто начинает учет с нуля
+            </div>
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight">
+              Хватит считать налоги. <br/>
+              <span className="text-yellow-400">Пора считать прибыль.</span>
+            </h1>
+            <p className="text-lg text-slate-300 max-w-lg leading-relaxed">
+              Выводим бизнес из состояния «Где мои деньги?» в состояние «Я знаю, сколько заработаю завтра». Финансовый директор на аутсорсе, который окупит себя в первый же месяц.
+            </p>
+            
+            <button 
+              onClick={handleStartQuiz}
+              className="bg-yellow-400 hover:bg-yellow-500 text-slate-900 font-bold text-lg px-8 py-4 rounded-xl shadow-lg shadow-yellow-400/20 transition-all hover:scale-105 flex items-center gap-2"
+            >
+              Найти мои скрытые деньги <ArrowRight size={20} />
+            </button>
+          </div>
+
+          {/* Scrooge Hero Element */}
+          <div className="relative flex justify-center mt-20 md:mt-8">
+            <div className="bg-slate-800 border-2 border-slate-700 p-6 rounded-2xl shadow-2xl relative w-full max-w-md transform rotate-1 hover:rotate-0 transition-all duration-300 flex flex-col items-center">
+              
+              {/* Scrooge Speech Bubble */}
+              <div className="relative bg-white text-slate-900 p-5 rounded-2xl shadow-xl border-2 border-yellow-400 max-w-[320px] z-20 -mt-20 mb-6 transform -rotate-1">
+                {/* CSS-хвостик пузыря */}
+                <div className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 w-5 h-5 bg-white border-b-2 border-r-2 border-yellow-400 transform rotate-45"></div>
+                <p className="font-bold text-sm text-center leading-relaxed">
+                  «Приветствуем будущего лидера рынка! Твой бухгалтер молодец, он спасет от налоговой. Но кто спасет тебя от кассового разрыва? Давай наведем порядок в твоем хранилище!»
+                </p>
+              </div>
+
+              {/* Scrooge Avatar Placeholder */}
+              <div className="w-32 h-32 relative mb-6 z-10">
+                <div className="w-full h-full bg-gradient-to-br from-yellow-300 to-yellow-600 rounded-full border-4 border-slate-800 shadow-inner overflow-hidden">
+                  <img src="https://i.yapx.ru/dRjzDs.jpg" alt="Скрудж Макдак" className="w-full h-full object-cover" />
+                </div>
+                <div className="absolute bottom-0 right-0 bg-slate-900 p-2 rounded-full border-2 border-slate-800 z-20">
+                  <Coins className="text-yellow-400" size={18} />
+                </div>
+              </div>
+              
+              <div className="space-y-4 w-full">
+                <div className="flex items-center justify-between p-3 bg-slate-900 rounded-lg border border-slate-700">
+                  <span className="text-sm text-slate-400">Бухгалтер:</span>
+                  <span className="text-sm font-medium text-red-400 flex items-center gap-1"><ArrowRight size={14}/> Смотрит в прошлое</span>
+                </div>
+                <div className="flex items-center justify-between p-3 bg-yellow-400/10 rounded-lg border border-yellow-400/30">
+                  <span className="text-sm text-yellow-400 font-bold">Финдиректор:</span>
+                  <span className="text-sm font-bold text-green-400 flex items-center gap-1"><TrendingUp size={14}/> Строит будущее</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* QUIZ SECTION */}
+      <section ref={quizRef} className="py-24 px-6 bg-white relative">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
+              Финансовый рентген вашего бизнеса
+            </h2>
+            <p className="text-slate-500 text-lg">
+              Ответьте на 4 вопроса, и мы покажем, где сейчас "протекает" ваш бюджет.
+            </p>
+          </div>
+
+          <div className="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.08)] border border-slate-100 p-8 md:p-12">
+            
+            {/* Progress Bar */}
+            <div className="mb-10">
+              <div className="flex justify-between text-sm font-medium text-slate-400 mb-2">
+                <span>Шаг {currentStep + 1} из 4</span>
+                <span>{Math.round(((currentStep) / 4) * 100)}%</span>
+              </div>
+              <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+                <div 
+                  className="h-full bg-yellow-400 transition-all duration-500 ease-out"
+                  style={{ width: `${((currentStep) / 4) * 100}%` }}
+                ></div>
+              </div>
+            </div>
+
+            {/* Questions Logic */}
+            <div className="min-h-[300px]">
+              
+              {/* Step 0: Niche */}
+              {currentStep === 0 && (
+                <div className="animate-in fade-in slide-in-from-right-4 duration-500">
+                  <h3 className="text-2xl font-bold text-slate-800 mb-6 text-center">В каком хранилище лежат ваши монеты?</h3>
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    {[
+                      { id: 'Товарный бизнес', icon: Briefcase, desc: 'Ритейл, опт, маркетплейсы' },
+                      { id: 'Сфера услуг', icon: FileSpreadsheet, desc: 'Консалтинг, медицина, бьюти' },
+                      { id: 'Производство', icon: ShieldCheck, desc: 'Цеха, заводы, мастерские' },
+                      { id: 'IT и Digital', icon: LineChart, desc: 'Агентства, разработка ПО' },
+                    ].map((item) => (
+                      <button 
+                        key={item.id}
+                        onClick={() => handleAnswer('niche', item.id)}
+                        className="p-6 border-2 border-slate-100 rounded-2xl hover:border-yellow-400 hover:bg-yellow-50/50 transition-all text-left group flex flex-col gap-3"
+                      >
+                        <item.icon className="text-slate-400 group-hover:text-yellow-500 transition-colors" size={32} />
+                        <div>
+                          <div className="font-bold text-lg text-slate-800">{item.id}</div>
+                          <div className="text-sm text-slate-500 mt-1">{item.desc}</div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Step 1: Revenue */}
+              {currentStep === 1 && (
+                <div className="animate-in fade-in slide-in-from-right-4 duration-500">
+                  <h3 className="text-2xl font-bold text-slate-800 mb-6 text-center">Каков масштаб вашей империи в месяц?</h3>
+                  <div className="space-y-3">
+                    {[
+                      { id: 'до 1 млн', val: 1000000, desc: 'Первые шаги к богатству' },
+                      { id: '1 - 5 млн', val: 3000000, desc: 'Нужен порядок в сейфе' },
+                      { id: '5 - 15 млн', val: 10000000, desc: 'Пора строить систему' },
+                      { id: 'более 15 млн', val: 20000000, desc: 'Время больших маневров' },
+                    ].map((item) => (
+                      <button 
+                        key={item.id}
+                        onClick={() => handleAnswer('revenue', item.val, item.id)}
+                        className="w-full p-5 border-2 border-slate-100 rounded-xl hover:border-yellow-400 hover:bg-yellow-50/50 transition-all text-left flex justify-between items-center group"
+                      >
+                        <span className="font-bold text-lg text-slate-800">{item.id} руб.</span>
+                        <span className="text-sm text-slate-400 group-hover:text-yellow-600 font-medium bg-slate-50 group-hover:bg-yellow-100 px-3 py-1 rounded-full transition-colors">{item.desc}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Step 2: Pain */}
+              {currentStep === 2 && (
+                <div className="animate-in fade-in slide-in-from-right-4 duration-500">
+                  <h3 className="text-2xl font-bold text-slate-800 mb-6 text-center">Что мешает вам нырнуть в бассейн с золотом?</h3>
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    {[
+                      { id: 'кассовые разрывы', label: 'Кассовые разрывы', desc: 'Деньги то есть, то нет, вечно ищу на зарплаты' },
+                      { id: 'невидимая прибыль', label: 'Невидимая прибыль', desc: 'Выручка растет, а денег в кармане не прибавляется' },
+                      { id: 'смешивание карманов', label: 'Смешивание денег', desc: 'Не понимаю, где мои деньги, а где — бизнеса' },
+                      { id: 'страх роста', label: 'Страх роста', desc: 'Боюсь масштабироваться, т.к. не контролирую расходы' },
+                    ].map((item) => (
+                      <button 
+                        key={item.id}
+                        onClick={() => handleAnswer('pain', item.id, item.label)}
+                        className="p-5 border-2 border-slate-100 rounded-xl hover:border-yellow-400 hover:bg-yellow-50/50 transition-all text-left flex flex-col gap-2"
+                      >
+                        <span className="font-bold text-lg text-slate-800">{item.label}</span>
+                        <span className="text-sm text-slate-500 leading-snug">{item.desc}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Step 3: Current State */}
+              {currentStep === 3 && (
+                <div className="animate-in fade-in slide-in-from-right-4 duration-500">
+                  <h3 className="text-2xl font-bold text-slate-800 mb-6 text-center">Кто сейчас считает ваши центы?</h3>
+                  <div className="space-y-3">
+                    {[
+                      { id: 'Я сам', desc: 'Память — мой главный эксель. Считаю всё в голове.' },
+                      { id: 'Бухгалтер', desc: 'Он считает налоги для ФНС, но не мою прибыль.' },
+                      { id: 'Хаос в таблицах', desc: 'Есть много Excel-файлов, но в них никто ничего не понимает.' },
+                    ].map((item) => (
+                      <button 
+                        key={item.id}
+                        onClick={() => handleAnswer('current', item.id)}
+                        className="w-full p-5 border-2 border-slate-100 rounded-xl hover:border-yellow-400 hover:bg-yellow-50/50 transition-all text-left flex items-start gap-4 group"
+                      >
+                        <div className="w-6 h-6 rounded-full border-2 border-slate-300 group-hover:border-yellow-400 flex-shrink-0 mt-1"></div>
+                        <div>
+                          <div className="font-bold text-lg text-slate-800">{item.id}</div>
+                          <div className="text-sm text-slate-500 mt-1">{item.desc}</div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* RESULT & CALCULATOR SECTION */}
+      {showResult && (
+        <section ref={resultRef} className="py-24 px-6 bg-slate-900 text-white relative animate-in fade-in duration-1000">
+          <div className="max-w-5xl mx-auto space-y-16">
+            
+            {/* The Calculator Block */}
+            <div className="bg-gradient-to-br from-red-600/20 to-slate-800 border-2 border-red-500/30 rounded-3xl p-8 md:p-12 relative overflow-hidden">
+              <AlertCircle className="absolute -top-10 -right-10 text-red-500/10" size={200} />
+              
+              <div className="relative z-10 grid md:grid-cols-2 gap-8 items-center">
+                <div>
+                  <div className="inline-block bg-red-500/20 text-red-400 px-3 py-1 rounded-full text-sm font-bold mb-4 uppercase tracking-wider">
+                    Калькулятор "Дыра в кармане"
+                  </div>
+                  <h3 className="text-3xl font-bold mb-4">Цена вашего текущего хаоса</h3>
+                  <p className="text-slate-300 mb-6">
+                    По статистике, компании в нише "{answers.niche}" без управленческого учета теряют в среднем 8% прибыли из-за неэффективности, кассовых разрывов и замороженных активов.
+                  </p>
+                  
+                  <div className="bg-slate-900/80 p-6 rounded-2xl border border-slate-700">
+                    <p className="text-slate-400 text-sm uppercase tracking-wide mb-1">Примерная сумма потерь в год:</p>
+                    <div className="text-4xl md:text-5xl font-black text-red-400">
+                      ~ {calculateLoss()} ₽
+                    </div>
+                  </div>
+                </div>
+
+                {/* Scrooge Reacts */}
+                <div className="bg-white text-slate-900 p-6 rounded-2xl rounded-tr-none shadow-2xl relative mt-10 md:mt-0">
+                   <div className="absolute -top-6 -right-4 sm:-right-6 w-16 h-16 bg-white rounded-full shadow-lg overflow-hidden border-2 border-slate-100 flex items-center justify-center z-10">
+                     <img src="https://i.yapx.ru/dRkG2t.jpg" alt="Реакция" className="w-full h-full object-cover" />
+                   </div>
+                   <p className="font-bold text-lg leading-relaxed italic mt-2">
+                    «Кря! Мои перья седеют от этих цифр! Ты теряешь {calculateLoss()} рублей просто на суете! Пока ты думаешь, твои конкуренты уже строят свои финансовые замки. Я бы не допустил такой расточительности!»
+                   </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Personalized Offer */}
+            <div className="text-center space-y-4">
+              <h2 className="text-3xl md:text-4xl font-bold text-yellow-400">
+                {getPersonalizedContent().title}
+              </h2>
+              <p className="text-xl text-slate-300 max-w-3xl mx-auto leading-relaxed">
+                {getPersonalizedContent().text}
+              </p>
+            </div>
+
+            {/* Road Map */}
+            <div className="bg-slate-800 rounded-3xl p-8 md:p-12 border border-slate-700">
+              <h3 className="text-2xl font-bold mb-10 text-center">План "Финансовый фаст-трек"</h3>
+              
+              <div className="grid md:grid-cols-3 gap-8 relative">
+                <div className="hidden md:block absolute top-8 left-[15%] right-[15%] h-1 bg-slate-700">
+                  <div className="h-full bg-yellow-400 w-1/2"></div>
+                </div>
+                
+                {[
+                  { step: 'Неделя 1', title: 'Где деньги?', desc: 'Внедряем Отчет о движении денежных средств (ДДС). Видим все остатки на счетах в одном окне.', icon: Wallet },
+                  { step: 'Неделя 2', title: 'Сколько я заработал?', desc: 'Собираем P&L. Находим скрытые убытки и понимаем реальную рентабельность бизнеса.', icon: LineChart },
+                  { step: 'Неделя 4', title: 'Автопилот прибыли', desc: 'Формируем Баланс и дашборд руководителя. Вы управляете бизнесом по 3 ключевым метрикам.', icon: Calculator },
+                ].map((item, idx) => (
+                  <div key={idx} className="relative z-10 flex flex-col items-center text-center">
+                    <div className="w-16 h-16 rounded-full bg-slate-900 border-4 border-yellow-400 flex items-center justify-center mb-6 shadow-lg shadow-yellow-400/20 text-yellow-400">
+                      <item.icon size={28} />
+                    </div>
+                    <div className="text-yellow-400 font-bold mb-2 uppercase tracking-wide text-sm">{item.step}</div>
+                    <h4 className="text-xl font-bold text-white mb-3">{item.title}</h4>
+                    <p className="text-slate-400">{item.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Final CTA */}
+            <div className="bg-yellow-400 text-slate-900 rounded-3xl p-8 md:p-12 text-center max-w-3xl mx-auto shadow-2xl shadow-yellow-400/10">
+              <div className="w-20 h-20 mx-auto bg-white rounded-full flex items-center justify-center mb-6 shadow-inner overflow-hidden border-2 border-white">
+                <img src="https://i.yapx.ru/dRkA9t.jpg" alt="Финдиректор" className="w-full h-full object-cover" />
+              </div>
+              <h3 className="text-3xl font-black mb-4">Начнем строить ваше золотое хранилище?</h3>
+              <p className="text-lg font-medium mb-8 opacity-90">
+                Оставьте заявку на бесплатный финансовый аудит. Мы разберем вашу ситуацию ({answers.pain}) и покажем, как окупить услуги финдиректора в первый месяц.
+              </p>
+              
+              <form className="max-w-md mx-auto space-y-4" onSubmit={(e) => { e.preventDefault(); alert('В реальном проекте данные улетят в CRM!'); }}>
+                <input 
+                  type="text" 
+                  placeholder="Ваше имя" 
+                  required
+                  className="w-full px-6 py-4 rounded-xl border-none shadow-inner bg-white/90 focus:bg-white outline-none focus:ring-4 focus:ring-yellow-500/50 transition-all font-medium"
+                />
+                <input 
+                  type="tel" 
+                  placeholder="Телефон / Telegram" 
+                  required
+                  className="w-full px-6 py-4 rounded-xl border-none shadow-inner bg-white/90 focus:bg-white outline-none focus:ring-4 focus:ring-yellow-500/50 transition-all font-medium"
+                />
+                <button 
+                  type="submit"
+                  className="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-lg px-8 py-4 rounded-xl shadow-xl transition-all hover:scale-[1.02] flex justify-center items-center gap-2"
+                >
+                  <PiggyBank size={24} /> Получить план действий
+                </button>
+              </form>
+              <p className="text-xs mt-4 opacity-70">Ваши данные надежно защищены. Скрудж не делится секретами.</p>
+            </div>
+
+          </div>
+        </section>
+      )}
+
+    </div>
+  );
+}
